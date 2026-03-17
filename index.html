@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="大工ツール">
+<meta name="theme-color" content="#1d4ed8">
+<title>大工現場管理ツール</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;background:#f1f5f9;color:#1e293b;-webkit-tap-highlight-color:transparent}
+.app{max-width:600px;margin:0 auto;padding:12px 12px 84px}
+.card{background:#fff;border:0.5px solid #e2e8f0;border-radius:14px;padding:16px;margin-bottom:12px}
+.label{font-size:11px;color:#94a3b8;font-weight:600;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:6px;display:block}
+input,select,textarea{width:100%;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:14px;color:#1e293b;font-family:inherit;outline:none;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:#93c5fd}
+textarea{resize:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394a3b8' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.btn{background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:10px 16px;font-size:14px;color:#1e293b;cursor:pointer;font-family:inherit;width:100%;font-weight:600}
+.btn:active{opacity:0.7}
+.btn-primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.btn-sm{padding:7px 14px;font-size:12px;width:auto;font-weight:600}
+.btn-danger{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-red{background:#fef2f2;color:#dc2626}
+.badge-amber{background:#fffbeb;color:#d97706}
+.badge-green{background:#f0fdf4;color:#16a34a}
+.badge-blue{background:#eff6ff;color:#2563eb}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e2e8f0;display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.tab-btn{flex:1;padding:10px 0 8px;background:none;border:none;cursor:pointer;font-family:inherit;font-size:10px;color:#94a3b8;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative}
+.tab-btn.active{color:#1d4ed8;font-weight:700}
+.tab-icon{font-size:18px;line-height:1}
+.section-title{font-size:15px;font-weight:700;margin-bottom:12px;color:#1e293b}
+.miss-item{background:#fff;border:0.5px solid #e2e8f0;border-radius:14px;padding:14px;margin-bottom:10px}
+.status-row{display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:0.5px solid #f1f5f9}
+.status-btn{flex:1;padding:8px 0;background:none;border:1.5px solid #e2e8f0;border-radius:10px;font-size:11px;cursor:pointer;font-family:inherit;color:#94a3b8;font-weight:600}
+.s-未対応{background:#fef2f2;color:#dc2626;border-color:transparent}
+.s-対応中{background:#fffbeb;color:#d97706;border-color:transparent}
+.s-是正済{background:#f0fdf4;color:#16a34a;border-color:transparent}
+.spec-chip{display:inline-flex;align-items:center;padding:6px 14px;border-radius:20px;font-size:12px;border:1.5px solid #e2e8f0;cursor:pointer;background:#f8fafc;color:#64748b;font-weight:600}
+.spec-chip.selected{background:#eff6ff;color:#2563eb;border-color:#93c5fd}
+.warn-box{background:#fffbeb;border-left:3px solid #d97706;border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:8px;font-size:12px;color:#92400e}
+.stat-card{background:#f8fafc;border-radius:10px;padding:14px;text-align:center}
+.stat-num{font-size:28px;font-weight:700}
+.stat-label{font-size:12px;color:#94a3b8;margin-top:2px}
+.bar-wrap{margin-bottom:10px}
+.bar-label{display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-bottom:4px}
+.bar-track{background:#f1f5f9;border-radius:4px;height:8px}
+.bar-fill{height:8px;border-radius:4px}
+.filter-btn{padding:6px 14px;border-radius:20px;border:1.5px solid #e2e8f0;background:#f8fafc;font-size:12px;cursor:pointer;font-family:inherit;color:#64748b;font-weight:600}
+.filter-btn.active{background:#eff6ff;color:#2563eb;border-color:#93c5fd}
+.toggle-btn{flex:1;padding:9px 8px;border:1.5px solid #e2e8f0;border-radius:10px;background:#f8fafc;font-size:13px;cursor:pointer;font-family:inherit;color:#64748b;text-align:center;font-weight:600}
+.toggle-btn.active{background:#eff6ff;color:#2563eb;border-color:#93c5fd;font-weight:700}
+.site-chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:20px;border:1.5px solid #e2e8f0;cursor:pointer;background:#f8fafc;color:#64748b;font-size:13px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.check-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid #f1f5f9}
+.check-item:last-child{border-bottom:none}
+.check-box{width:22px;height:22px;border-radius:6px;border:2px solid #e2e8f0;cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:13px}
+.check-box.done{background:#f0fdf4;border-color:#86efac;color:#16a34a}
+.empty{text-align:center;padding:48px 0;color:#94a3b8;font-size:14px}
+.mem-chip{display:inline-flex;align-items:center;padding:7px 16px;border-radius:20px;border:1.5px solid #e2e8f0;cursor:pointer;font-size:13px;background:#f8fafc;color:#64748b;font-weight:600}
+.mem-chip.active{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.und-pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.proc-row{padding:12px 0;border-bottom:0.5px solid #f1f5f9}
+.proc-row:last-child{border-bottom:none}
+.prog-bar{background:#f1f5f9;border-radius:4px;height:6px;margin:6px 0 4px}
+.prog-fill{height:6px;border-radius:4px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#1d4ed8;color:#fff;padding:8px 22px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;font-weight:600;white-space:nowrap}
+.toast.show{opacity:1}
+.header{background:#fff;border-bottom:1px solid #e2e8f0;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50}
+.header-icon{width:36px;height:36px;background:#1d4ed8;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">&#128296;</div>
+  <div>
+    <div style="font-size:16px;font-weight:700;color:#1e293b">大工現場管理</div>
+    <div style="font-size:11px;color:#94a3b8">ミス是正 × 新人育成</div>
+  </div>
+</div>
+
+<div class="app" id="app"></div>
+<div class="toast" id="toast">保存しました</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" id="tb-home" onclick="sw('home')"><span class="tab-icon">&#127968;</span>ホーム</button>
+  <button class="tab-btn" id="tb-record" onclick="sw('record')"><span class="tab-icon">&#9997;</span>記録</button>
+  <button class="tab-btn" id="tb-list" onclick="sw('list')"><span class="tab-icon">&#128203;</span>一覧</button>
+  <button class="tab-btn" id="tb-edu" onclick="sw('edu')"><span class="tab-icon">&#127891;</span>教育</button>
+  <button class="tab-btn" id="tb-analysis" onclick="sw('analysis')"><span class="tab-icon">&#128200;</span>分析</button>
+  <button class="tab-btn" id="tb-sites" onclick="sw('sites')"><span class="tab-icon">&#9881;</span>現場</button>
+</div>
+
+<script>
+const STORAGE_KEY='daiku_tool_v4';
+const SITE_COLORS=['#2563eb','#16a34a','#d97706','#9333ea','#e11d48','#0891b2'];
+const METHODS={zairai:'在来工法',se:'SE工法'};
+const SPECS={
+  chouki:{label:'長期優良住宅',short:'長期優良',
+    checks:['劣化対策等級3以上の確認','耐震等級2以上の確認','維持管理対策等級2以上の確認','断熱等性能等級4以上の確認','床下・小屋裏への点検口設置','給排水管の点検・清掃スペース確保'],
+    warns:{'断熱充填':['断熱等性能等級4以上が必要。充填断熱の厚み・材質を確認'],'天井下地組み':['小屋裏点検口の位置・サイズ（450mm角以上）を確認'],'床フローリング貼り':['床下点検口の位置・サイズを確認'],'壁ボード貼り':['耐震等級に応じた耐力壁の配置・釘ピッチを確認']}},
+  shoureijun:{label:'省令準耐火',short:'省令準耐火',
+    checks:['石膏ボード二重貼り（天井・壁）確認','ファイヤーストップ材設置確認','軒裏防火措置確認','外壁防火措置確認','換気口の防火ダンパー確認'],
+    warns:{'壁ボード貼り':['省令準耐火：石膏ボード12.5mm以上を二重貼りしてください','ファイヤーストップ材の設置を確認してください'],'天井ボード貼り':['省令準耐火：天井面も二重貼りが必要です','照明開口部にファイヤーカバーを設置してください'],'屋根野地板・ルーフィング':['省令準耐火：軒裏に防火措置（軒天ボード等）が必要です']}}
+};
+const PROCS_Z=['土台敷き・防蟻処理','1階床組・床下地','建て方・上棟','仮筋交い・建て入れ直し','屋根野地板・ルーフィング','外部サッシ取付','外壁下地・透湿シート','断熱充填','2階床組・床下地','間柱・窓台・まぐさ','天井下地組み','壁ボード貼り','天井ボード貼り','床フローリング貼り','階段工事','建具取付（内部）','造作（枠・巾木・廻縁）','収納・棚工事','外壁仕上げ'];
+const PROCS_SE=['土台敷き・防蟻処理','1階床組・床下地','建て方・上棟','SE金物締め・接合確認','屋根野地板・ルーフィング','外部サッシ取付','外壁下地・透湿シート','断熱充填','2階床組・床下地','間柱・窓台・まぐさ','天井下地組み','壁ボード貼り（耐火仕様）','天井ボード貼り','床フローリング貼り','階段工事','建具取付（内部）','造作（枠・巾木・廻縁）','収納・棚工事','外壁仕上げ'];
+const CATS_Z=['墨出しミス','仕口・継手の加工ミス','筋交い取付ミス','金物取付漏れ','サッシ開口ズレ','ボード割付ミス','釘・ビスピッチ違反','寸法誤差','納まり不良','その他'];
+const CATS_SE=['アンカーボルト位置ズレ','SE金物締め忘れ','柱・梁の番付間違い','接合部隙間不良','耐火ボード仕様誤り','ボルト締付けトルク不足','その他'];
+const DEF_MEMBERS=['山田','田中','佐藤','鈴木','伊藤','自分'];
+const UND_LEVELS=['未経験','見学のみ','補助経験あり','一人でできる','指導できる'];
+const UND_COLORS={'未経験':'#94a3b8','見学のみ':'#60a5fa','補助経験あり':'#f59e0b','一人でできる':'#22c55e','指導できる':'#a855f7'};
+const PROC_CATS={'基礎・土台':['土台敷き・防蟻処理'],'床組':['1階床組・床下地','2階床組・床下地'],'軸組':['建て方・上棟','仮筋交い・建て入れ直し','SE金物締め・接合確認','間柱・窓台・まぐさ'],'屋根・外装':['屋根野地板・ルーフィング','外部サッシ取付','外壁下地・透湿シート','外壁仕上げ'],'断熱':['断熱充填'],'内装':['天井下地組み','壁ボード貼り','壁ボード貼り（耐火仕様）','天井ボード貼り','床フローリング貼り'],'仕上げ':['階段工事','建具取付（内部）','造作（枠・巾木・廻縁）','収納・棚工事']};
+
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmt(s){if(!s)return'';const[,m,d]=s.split('-');return+m+'月'+(+d)+'日'}
+function getSite(id){return ST.sites.find(s=>s.id==id)}
+function getProcs(m){return m==='se'?PROCS_SE:PROCS_Z}
+function getCats(m){return m==='se'?CATS_SE:CATS_Z}
+function sevBadge(s){return s==='重大'?'badge-red':s==='中程度'?'badge-amber':'badge-green'}
+function undColor(u){return UND_COLORS[u]||'#94a3b8'}
+function undLevel(u){return UND_LEVELS.indexOf(u)}
+
+const DEFAULT={
+  sites:[{id:1,name:'○○邸新築',color:'#2563eb',method:'zairai',specs:['shoureijun'],tsubo:35},{id:2,name:'△△邸新築',color:'#16a34a',method:'se',specs:['chouki'],tsubo:42}],
+  members:[...DEF_MEMBERS],
+  misses:[
+    {id:1,siteId:1,date:'2026-03-15',member:'山田',process:'壁ボード貼り',category:'ボード割付ミス',content:'1階ホールの壁ボード継ぎ目が間柱に当たっていない箇所あり',cause:'墨出し確認を省略した',fix:'',status:'対応中',severity:'中程度',redoMin:60},
+    {id:2,siteId:1,date:'2026-03-16',member:'田中',process:'天井ボード貼り',category:'釘・ビスピッチ違反',content:'省令準耐火仕様なのにシングル貼りになっていた',cause:'仕様の引き継ぎ漏れ',fix:'二重貼りに是正済み',status:'是正済',severity:'重大',redoMin:180},
+    {id:3,siteId:2,date:'2026-03-17',member:'佐藤',process:'SE金物締め・接合確認',category:'ボルト締付けトルク不足',content:'2階梁接合部のボルト3本のトルク不足',cause:'トルクレンチの校正切れ',fix:'',status:'未対応',severity:'重大',redoMin:0}
+  ],
+  eduLogs:[
+    {id:1,member:'山田',process:'建て方・上棟',siteId:1,date:'2026-03-10',count:2,understanding:'一人でできる',memo:''},
+    {id:2,member:'田中',process:'壁ボード貼り',siteId:1,date:'2026-03-12',count:1,understanding:'補助経験あり',memo:'墨出しの確認が課題'},
+    {id:3,member:'佐藤',process:'土台敷き・防蟻処理',siteId:2,date:'2026-03-14',count:3,understanding:'指導できる',memo:''}
+  ],
+  specChecks:{},nextId:20
+};
+
+function loadState(){try{const r=localStorage.getItem(STORAGE_KEY);if(r){const s=JSON.parse(r);return{...DEFAULT,...s};}}catch(e){}return{...DEFAULT};}
+function saveState(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify({sites:ST.sites,members:ST.members,misses:ST.misses,eduLogs:ST.eduLogs,specChecks:ST.specChecks,nextId:ST.nextId}));showToast();}catch(e){}}
+function showToast(){const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+
+const saved=loadState();
+let ST={
+  tab:'home',sites:saved.sites,members:saved.members,misses:saved.misses,
+  eduLogs:saved.eduLogs,specChecks:saved.specChecks,nextId:saved.nextId,
+  newSite:{name:'',method:'zairai',specs:[],tsubo:''},
+  rec:{siteId:'',date:today(),member:(saved.members||DEF_MEMBERS)[0],process:'',category:'',content:'',cause:'',severity:'中程度',redoMin:''},
+  listF:{status:'all',siteId:'all'},
+  eduSelMember:(saved.members||DEF_MEMBERS)[0],
+  eduForm:{member:(saved.members||DEF_MEMBERS)[0],process:'',siteId:'',date:today(),count:'1',understanding:'見学のみ',memo:''},
+  eduShowForm:false,
+  newMember:''
+};
+
+function sw(t){ST.tab=t;document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));document.getElementById('tb-'+t).classList.add('active');render();}
+function render(){const el=document.getElementById('app');if(ST.tab==='home')el.innerHTML=rHome();else if(ST.tab==='record')el.innerHTML=rRecord();else if(ST.tab==='list')el.innerHTML=rList();else if(ST.tab==='edu')el.innerHTML=rEdu();else if(ST.tab==='analysis')el.innerHTML=rAnalysis();else if(ST.tab==='sites')el.innerHTML=rSites();}
+
+function rHome(){
+  const open=ST.misses.filter(m=>m.status!=='是正済').length;
+  const serious=ST.misses.filter(m=>m.severity==='重大'&&m.status!=='是正済').length;
+  let h=`<div class="grid2" style="gap:10px;margin-bottom:12px">
+    <div class="stat-card"><div class="stat-num" style="color:#dc2626">${open}</div><div class="stat-label">未是正件数</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#d97706">${serious}</div><div class="stat-label">重大・未対応</div></div>
+  </div>`;
+  if(serious>0){
+    h+=`<div class="card" style="border-color:#fecaca"><div style="font-size:13px;font-weight:700;color:#dc2626;margin-bottom:8px">&#9888; 重大・未是正</div>`;
+    ST.misses.filter(m=>m.severity==='重大'&&m.status!=='是正済').forEach(m=>{const s=getSite(m.siteId);h+=`<div style="padding:7px 0;border-bottom:0.5px solid #f1f5f9"><div style="font-size:13px;font-weight:600">${m.content}</div><div style="font-size:11px;color:#94a3b8;margin-top:2px">${s?s.name:''} / ${m.process}</div></div>`;});
+    h+=`</div>`;
+  }
+  const allP=[...new Set([...PROCS_Z,...PROCS_SE])];
+  h+=`<div class="card"><div class="section-title">育成サマリー</div>`;
+  ST.members.slice(0,4).forEach(mem=>{
+    const logs=ST.eduLogs.filter(l=>l.member===mem);
+    const byP={};logs.forEach(l=>{if(!byP[l.process]||undLevel(l.understanding)>undLevel(byP[l.process]))byP[l.process]=l.understanding;});
+    const canDo=Object.values(byP).filter(u=>u==='一人でできる'||u==='指導できる').length;
+    const pct=Math.round(canDo/allP.length*100);
+    h+=`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span style="font-weight:600">${mem}</span><span style="color:#94a3b8">${canDo}工程 一人前</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:#a855f7"></div></div></div>`;
+  });
+  h+=`<button class="btn btn-sm" style="margin-top:6px" onclick="sw('edu')">詳細を見る &#8594;</button></div>`;
+  h+=`<div class="card"><div class="section-title">現場一覧</div>`;
+  ST.sites.forEach(s=>{const sM=ST.misses.filter(m=>m.siteId===s.id&&m.status!=='是正済').length;const sp=s.specs.map(k=>SPECS[k]?.short||k).join(' / ');
+    h+=`<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:0.5px solid #f1f5f9"><div style="display:flex;align-items:center;gap:10px"><div class="dot" style="background:${s.color}"></div><div><div style="font-size:14px;font-weight:600">${s.name}</div><div style="font-size:11px;color:#94a3b8">${METHODS[s.method]}${sp?' / '+sp:''}</div></div></div>${sM>0?`<span class="badge badge-red">${sM}件</span>`:`<span class="badge badge-green">なし</span>`}</div>`;
+  });
+  h+=`<button class="btn btn-sm" style="margin-top:10px" onclick="sw('record')">&#43; ミスを記録</button></div>`;
+  return h;
+}
+
+function rRecord(){
+  const f=ST.rec;const site=getSite(f.siteId);const procs=site?getProcs(site.method):PROCS_Z;const cats=site?getCats(site.method):CATS_Z;
+  const warns=[];if(site&&f.process){site.specs.forEach(sk=>{const sw2=SPECS[sk]?.warns?.[f.process];if(sw2)sw2.forEach(w=>warns.push({spec:SPECS[sk].short,text:w}));});}
+  let h=`<div class="card"><div class="section-title">ミスを記録する</div>`;
+  h+=`<div style="margin-bottom:12px"><label class="label">現場</label><div style="display:flex;flex-wrap:wrap;gap:6px">`;
+  ST.sites.forEach(s=>{h+=`<button class="site-chip ${f.siteId==s.id?'active':''}" style="${f.siteId==s.id?'border-color:'+s.color+';color:'+s.color:''}" onclick="setRec('siteId',${s.id})"><div class="dot" style="background:${s.color}"></div>${s.name}</button>`;});
+  h+=`</div></div><div class="grid2" style="margin-bottom:12px"><div><label class="label">日付</label><input type="date" value="${f.date}" onchange="setRec('date',this.value)"></div><div><label class="label">担当者</label><select onchange="setRec('member',this.value)">${ST.members.map(m=>`<option ${f.member===m?'selected':''}>${m}</option>`).join('')}</select></div></div>`;
+  h+=`<div style="margin-bottom:12px"><label class="label">工程</label><select onchange="setRec('process',this.value)"><option value="">選択してください</option>${procs.map(p=>`<option ${f.process===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
+  warns.forEach(w=>{h+=`<div class="warn-box"><strong>${w.spec}</strong>: ${w.text}</div>`;});
+  h+=`<div style="margin-bottom:12px"><label class="label">ミスの種類</label><select onchange="setRec('category',this.value)"><option value="">選択してください</option>${cats.map(c=>`<option ${f.category===c?'selected':''}>${c}</option>`).join('')}</select></div>`;
+  h+=`<div style="margin-bottom:12px"><label class="label">内容</label><textarea rows="3" placeholder="何がどうなっていたか具体的に" onchange="setRec('content',this.value)">${f.content}</textarea></div>`;
+  h+=`<div style="margin-bottom:12px"><label class="label">原因</label><input type="text" placeholder="なぜ起きたか" value="${f.cause}" onchange="setRec('cause',this.value)"></div>`;
+  h+=`<div style="margin-bottom:12px"><label class="label">深刻度</label><div style="display:flex;gap:6px">`;
+  ['軽微','中程度','重大'].forEach(s=>{h+=`<button class="toggle-btn ${f.severity===s?'active':''}" onclick="setRec('severity','${s}')">${s}</button>`;});
+  h+=`</div></div><div style="margin-bottom:16px"><label class="label">やり直し時間（分）</label><input type="number" min="0" placeholder="例：60" value="${f.redoMin}" onchange="setRec('redoMin',this.value)"></div>`;
+  h+=`<button class="btn btn-primary" onclick="saveMiss()">記録する</button></div>`;
+  return h;
+}
+
+function rList(){
+  const f=ST.listF;
+  let filtered=ST.misses.filter(m=>{if(f.status!=='all'&&m.status!==f.status)return false;if(f.siteId!=='all'&&m.siteId!=f.siteId)return false;return true;}).sort((a,b)=>b.date.localeCompare(a.date));
+  let h=`<div class="card" style="padding:12px 14px"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">`;
+  ['all','未対応','対応中','是正済'].forEach(s=>{h+=`<button class="filter-btn ${f.status===s?'active':''}" onclick="setLF('status','${s}')">${s==='all'?'すべて':s}</button>`;});
+  h+=`</div><div style="display:flex;flex-wrap:wrap;gap:6px"><button class="filter-btn ${f.siteId==='all'?'active':''}" onclick="setLF('siteId','all')">全現場</button>`;
+  ST.sites.forEach(s=>{h+=`<button class="filter-btn ${f.siteId==s.id?'active':''}" onclick="setLF('siteId',${s.id})">${s.name}</button>`;});
+  h+=`</div></div>`;
+  if(!filtered.length)return h+`<div class="empty">該当するミスがありません</div>`;
+  filtered.forEach(m=>{
+    const s=getSite(m.siteId);
+    h+=`<div class="miss-item"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div style="display:flex;gap:5px;flex-wrap:wrap"><span class="badge ${sevBadge(m.severity)}">${m.severity}</span>${s?`<span class="badge" style="background:transparent;border:1.5px solid ${s.color};color:${s.color}">${s.name}</span>`:''}</div><div style="font-size:11px;color:#94a3b8;text-align:right">${fmt(m.date)}<br>${m.member}</div></div>
+    <div style="font-size:11px;color:#64748b;margin-bottom:3px">${m.process}${m.category?' / '+m.category:''}</div>
+    <div style="font-size:14px;font-weight:600">${m.content}</div>
+    ${m.cause?`<div style="font-size:12px;color:#64748b;margin-top:4px">原因: ${m.cause}</div>`:''}
+    ${m.fix?`<div style="font-size:12px;color:#16a34a;margin-top:3px">&#10003; ${m.fix}</div>`:''}
+    ${m.redoMin>0?`<div style="font-size:12px;color:#64748b;margin-top:3px">&#9200; やり直し${m.redoMin}分</div>`:''}
+    <div class="status-row">${['未対応','対応中','是正済'].map(s2=>`<button class="status-btn ${m.status===s2?'s-'+s2:''}" onclick="setSta(${m.id},'${s2}')">${s2}</button>`).join('')}</div></div>`;
+  });
+  return h;
+}
+
+function rEdu(){
+  const selM=ST.eduSelMember;const f=ST.eduForm;const memberLogs=ST.eduLogs.filter(l=>l.member===selM);
+  const byProc={};
+  memberLogs.forEach(l=>{if(!byProc[l.process]){byProc[l.process]={understanding:'未経験',count:0,sites:new Set()};}if(undLevel(l.understanding)>undLevel(byProc[l.process].understanding))byProc[l.process].understanding=l.understanding;byProc[l.process].count+=(+l.count||1);if(l.siteId)byProc[l.process].sites.add(l.siteId);});
+  const allP=[...new Set([...PROCS_Z,...PROCS_SE])];
+  const canDo=Object.values(byProc).filter(v=>v.understanding==='一人でできる'||v.understanding==='指導できる').length;
+  const pct=Math.round(canDo/allP.length*100);
+  let h=`<div class="card" style="padding:12px 14px"><div class="section-title">メンバーを選択</div><div style="display:flex;flex-wrap:wrap;gap:6px">`;
+  ST.members.forEach(m=>{h+=`<button class="mem-chip ${selM===m?'active':''}" onclick="selMem('${m}')">${m}</button>`;});
+  h+=`</div></div>`;
+  h+=`<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><div style="font-size:15px;font-weight:700">${selM} さんの育成状況</div><span class="badge" style="background:#f8fafc;color:#94a3b8">${memberLogs.length}件記録</span></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="font-size:28px;font-weight:700;color:#a855f7">${pct}%</div><div style="flex:1"><div style="font-size:12px;color:#94a3b8;margin-bottom:4px">一人でできる工程 ${canDo} / ${allP.length}</div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:#a855f7"></div></div></div></div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap">`;
+  UND_LEVELS.forEach(u=>{const cnt=Object.values(byProc).filter(v=>v.understanding===u).length;h+=`<div style="text-align:center;flex:1;min-width:48px"><div style="font-size:16px;font-weight:700;color:${undColor(u)}">${cnt}</div><div style="font-size:9px;color:#94a3b8">${u}</div></div>`;});
+  h+=`</div></div>`;
+  if(!ST.eduShowForm){h+=`<button class="btn btn-primary" style="margin-bottom:12px" onclick="toggleEduForm()">&#43; 経験を記録する</button>`;}
+  else{
+    const procs2=[...new Set([...PROCS_Z,...PROCS_SE])];
+    h+=`<div class="card" style="border-color:#93c5fd;margin-bottom:12px"><div class="section-title">経験を記録</div>
+      <div class="grid2" style="margin-bottom:10px"><div><label class="label">担当者</label><select onchange="setEF('member',this.value)">${ST.members.map(m=>`<option ${f.member===m?'selected':''}>${m}</option>`).join('')}</select></div><div><label class="label">日付</label><input type="date" value="${f.date}" onchange="setEF('date',this.value)"></div></div>
+      <div style="margin-bottom:10px"><label class="label">現場</label><select onchange="setEF('siteId',this.value)"><option value="">未選択</option>${ST.sites.map(s=>`<option value="${s.id}" ${f.siteId==s.id?'selected':''}>${s.name}</option>`).join('')}</select></div>
+      <div style="margin-bottom:10px"><label class="label">工程</label><select onchange="setEF('process',this.value)"><option value="">選択してください</option>${procs2.map(p=>`<option ${f.process===p?'selected':''}>${p}</option>`).join('')}</select></div>
+      <div class="grid2" style="margin-bottom:10px"><div><label class="label">実施回数</label><input type="number" min="1" value="${f.count}" onchange="setEF('count',this.value)"></div><div><label class="label">理解度</label><select onchange="setEF('understanding',this.value)">${UND_LEVELS.map(u=>`<option ${f.understanding===u?'selected':''}>${u}</option>`).join('')}</select></div></div>
+      <div style="margin-bottom:12px"><label class="label">メモ・気づき</label><input type="text" placeholder="課題・気になった点" value="${f.memo}" onchange="setEF('memo',this.value)"></div>
+      <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="toggleEduForm()">キャンセル</button><button class="btn btn-primary" style="flex:2" onclick="saveEdu()">記録する</button></div></div>`;
+  }
+  Object.entries(PROC_CATS).forEach(([cat,procs3])=>{
+    const rel=procs3.filter(p=>allP.includes(p));if(!rel.length)return;
+    h+=`<div class="card"><div style="font-size:13px;font-weight:700;color:#94a3b8;margin-bottom:8px">${cat}</div>`;
+    rel.forEach(p=>{const stat=byProc[p];const und=stat?.understanding||'未経験';const cnt=stat?.count||0;const lv=undLevel(und);const pct2=Math.round(lv/(UND_LEVELS.length-1)*100);
+      h+=`<div class="proc-row"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;font-weight:${cnt>0?'600':'400'};color:${cnt>0?'#1e293b':'#94a3b8'}">${p}</div><span class="und-pill" style="background:${undColor(und)}20;color:${undColor(und)}">${und}</span></div><div class="prog-bar"><div class="prog-fill" style="width:${pct2}%;background:${undColor(und)}"></div></div><div style="font-size:11px;color:#94a3b8">${cnt>0?cnt+'回経験':'未経験'}${stat?.sites?.size?' / '+stat.sites.size+'現場':''}</div></div>`;
+    });
+    h+=`</div>`;
+  });
+  const recent=ST.eduLogs.filter(l=>l.member===selM).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  if(recent.length){
+    h+=`<div class="card"><div class="section-title">最近の記録</div>`;
+    recent.forEach(l=>{const s=getSite(l.siteId);h+=`<div style="padding:8px 0;border-bottom:0.5px solid #f1f5f9"><div style="display:flex;justify-content:space-between;align-items:center"><div style="font-size:13px;font-weight:600">${l.process}</div><span class="und-pill" style="background:${undColor(l.understanding)}20;color:${undColor(l.understanding)}">${l.understanding}</span></div><div style="font-size:11px;color:#94a3b8;margin-top:2px">${fmt(l.date)}${s?' / '+s.name:''} / ${l.count}回${l.memo?' — '+l.memo:''}</div></div>`;});
+    h+=`</div>`;
+  }
+  return h;
+}
+
+function rAnalysis(){
+  const total=ST.misses.length;const open=ST.misses.filter(m=>m.status!=='是正済').length;const serious=ST.misses.filter(m=>m.severity==='重大').length;const redo=ST.misses.reduce((s,m)=>s+(parseInt(m.redoMin)||0),0);
+  let h=`<div class="grid2" style="gap:10px;margin-bottom:12px"><div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">総記録件数</div></div><div class="stat-card"><div class="stat-num" style="color:#dc2626">${open}</div><div class="stat-label">未是正</div></div><div class="stat-card"><div class="stat-num" style="color:#d97706">${serious}</div><div class="stat-label">重大件数</div></div><div class="stat-card"><div class="stat-num">${redo}</div><div class="stat-label">総やり直し(分)</div></div></div>`;
+  const byProc={};ST.misses.forEach(m=>{byProc[m.process]=(byProc[m.process]||0)+1;});
+  const ps=Object.entries(byProc).sort((a,b)=>b[1]-a[1]).slice(0,6);const mx=ps[0]?.[1]||1;
+  h+=`<div class="card"><div class="section-title">工程別ミス件数</div>`;
+  if(!ps.length)h+=`<div style="color:#94a3b8;font-size:13px">データなし</div>`;
+  ps.forEach(([p,n])=>{h+=`<div class="bar-wrap"><div class="bar-label"><span>${p}</span><span>${n}件</span></div><div class="bar-track"><div class="bar-fill" style="width:${Math.round(n/mx*100)}%;background:#2563eb"></div></div></div>`;});
+  h+=`</div>`;
+  const allP=[...new Set([...PROCS_Z,...PROCS_SE])];
+  h+=`<div class="card"><div class="section-title">メンバー別育成進捗</div>`;
+  ST.members.forEach(mem=>{const logs=ST.eduLogs.filter(l=>l.member===mem);const byP2={};logs.forEach(l=>{if(!byP2[l.process]||undLevel(l.understanding)>undLevel(byP2[l.process]))byP2[l.process]=l.understanding;});const canDo=Object.values(byP2).filter(u=>u==='一人でできる'||u==='指導できる').length;const pct=Math.round(canDo/allP.length*100);
+    h+=`<div class="bar-wrap"><div class="bar-label"><span>${mem}</span><span>${canDo}工程 / ${pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:#a855f7"></div></div></div>`;
+  });
+  h+=`</div>`;
+  return h;
+}
+
+function rSites(){
+  const f=ST.newSite;
+  let h=`<div class="card"><div class="section-title">現場を追加</div>
+    <div style="margin-bottom:10px"><label class="label">現場名</label><input type="text" placeholder="例：○○邸新築" value="${f.name}" oninput="setNS('name',this.value)"></div>
+    <div class="grid2" style="margin-bottom:10px"><div><label class="label">工法</label><select onchange="setNS('method',this.value)"><option value="zairai" ${f.method==='zairai'?'selected':''}>在来工法</option><option value="se" ${f.method==='se'?'selected':''}>SE工法</option></select></div><div><label class="label">坪数</label><input type="number" placeholder="35" value="${f.tsubo}" oninput="setNS('tsubo',this.value)"></div></div>
+    <div style="margin-bottom:12px"><label class="label">住宅仕様（複数可）</label><div style="display:flex;gap:8px;flex-wrap:wrap">`;
+  Object.entries(SPECS).forEach(([k,v])=>{h+=`<button class="spec-chip ${f.specs.includes(k)?'selected':''}" onclick="toggleSpec('${k}')">${v.label}</button>`;});
+  h+=`</div></div><button class="btn btn-primary" onclick="addSite()">追加する</button></div>`;
+  ST.sites.forEach(s=>{
+    const sp=s.specs.map(k=>SPECS[k]?.label||k);
+    h+=`<div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><div class="dot" style="background:${s.color};width:12px;height:12px"></div><div style="font-size:15px;font-weight:700;flex:1">${s.name}</div><button class="btn btn-sm btn-danger" onclick="delSite(${s.id})">削除</button></div><div style="font-size:12px;color:#94a3b8;margin-bottom:8px">${METHODS[s.method]} / ${s.tsubo||'?'}坪</div>`;
+    if(sp.length){h+=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${sp.map(l=>`<span class="badge badge-amber">${l}</span>`).join('')}</div>`;
+      s.specs.forEach(sk=>{h+=`<div style="margin-top:6px"><div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:6px">${SPECS[sk].label} チェック</div>`;SPECS[sk].checks.forEach((c,i)=>{const ck=`${s.id}-${sk}-${i}`;const done=ST.specChecks[ck];h+=`<div class="check-item"><div class="check-box ${done?'done':''}" onclick="tgChk('${ck}')">${done?'&#10003;':''}</div><div style="font-size:13px;color:${done?'#94a3b8':'#1e293b'}${done?';text-decoration:line-through':''}">${c}</div></div>`;});h+=`</div>`;});
+    }
+    h+=`</div>`;
+  });
+  h+=`<div class="card"><div class="section-title">メンバー管理</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><input type="text" placeholder="メンバー名を追加" id="newMemberInput" style="flex:1"><button class="btn btn-sm btn-primary" onclick="addMember()">追加</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">`;
+  ST.members.forEach(m=>{h+=`<div style="display:flex;align-items:center;gap:4px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;padding:5px 10px 5px 14px"><span style="font-size:13px;font-weight:600">${m}</span><button onclick="delMember('${m}')" style="background:none;border:none;cursor:pointer;color:#94a3b8;font-size:14px;padding:0 0 0 4px">&#215;</button></div>`;});
+  h+=`</div></div>`;
+  h+=`<div class="card"><div class="section-title">データ管理</div>
+    <div style="font-size:12px;color:#64748b;margin-bottom:12px;line-height:1.6">データはこのブラウザに自動保存されます。<br>別の端末と共有する場合はエクスポートを使ってください。</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px"><button class="btn btn-sm" onclick="exportData()" style="flex:1">エクスポート（JSON）</button><button class="btn btn-sm" onclick="document.getElementById('importFile').click()" style="flex:1">インポート</button></div>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(this)">
+    <button class="btn btn-sm btn-danger" onclick="clearAll()" style="width:100%">&#9888; 全データを削除する</button>
+  </div>`;
+  return h;
+}
+
+function setRec(k,v){ST.rec[k]=v;if(k==='siteId'){ST.rec.process='';ST.rec.category='';}render();}
+function setLF(k,v){ST.listF[k]=v;render();}
+function setSta(id,s){const m=ST.misses.find(x=>x.id===id);if(m){m.status=s;saveState();}render();}
+function setNS(k,v){ST.newSite[k]=v;render();}
+function toggleSpec(k){const s=ST.newSite.specs;ST.newSite.specs=s.includes(k)?s.filter(x=>x!==k):[...s,k];render();}
+function addSite(){const f=ST.newSite;if(!f.name.trim())return;ST.sites.push({id:ST.nextId++,name:f.name.trim(),color:SITE_COLORS[ST.sites.length%SITE_COLORS.length],method:f.method,specs:[...f.specs],tsubo:f.tsubo});ST.newSite={name:'',method:'zairai',specs:[],tsubo:''};saveState();render();}
+function delSite(id){if(!confirm('この現場を削除しますか？'))return;ST.sites=ST.sites.filter(s=>s.id!==id);saveState();render();}
+function tgChk(k){ST.specChecks[k]=!ST.specChecks[k];saveState();render();}
+function addMember(){const inp=document.getElementById('newMemberInput');const v=inp?.value?.trim();if(!v||ST.members.includes(v))return;ST.members.push(v);saveState();render();}
+function delMember(m){if(!confirm(m+'を削除しますか？'))return;ST.members=ST.members.filter(x=>x!==m);saveState();render();}
+function saveMiss(){const f=ST.rec;if(!f.siteId||!f.process||!f.content)return alert('現場・工程・内容は必須です');ST.misses.unshift({id:ST.nextId++,siteId:parseInt(f.siteId),date:f.date,member:f.member,process:f.process,category:f.category,content:f.content,cause:f.cause,fix:'',status:'未対応',severity:f.severity,redoMin:parseInt(f.redoMin)||0});ST.rec={siteId:f.siteId,date:today(),member:f.member,process:'',category:'',content:'',cause:'',severity:'中程度',redoMin:''};saveState();sw('list');}
+function selMem(m){ST.eduSelMember=m;ST.eduForm.member=m;render();}
+function toggleEduForm(){ST.eduShowForm=!ST.eduShowForm;render();}
+function setEF(k,v){ST.eduForm[k]=v;render();}
+function saveEdu(){const f=ST.eduForm;if(!f.process||!f.understanding)return alert('工程と理解度は必須です');ST.eduLogs.unshift({id:ST.nextId++,member:f.member,process:f.process,siteId:f.siteId?parseInt(f.siteId):'',date:f.date,count:parseInt(f.count)||1,understanding:f.understanding,memo:f.memo});ST.eduShowForm=false;saveState();render();}
+function exportData(){const data=JSON.stringify({sites:ST.sites,members:ST.members,misses:ST.misses,eduLogs:ST.eduLogs,specChecks:ST.specChecks,nextId:ST.nextId,exportedAt:new Date().toISOString()},null,2);const blob=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='daiku_tool_'+today()+'.json';a.click();}
+function importData(input){const file=input.files[0];if(!file)return;const reader=new FileReader();reader.onload=e=>{try{const d=JSON.parse(e.target.result);if(d.sites)ST.sites=d.sites;if(d.members)ST.members=d.members;if(d.misses)ST.misses=d.misses;if(d.eduLogs)ST.eduLogs=d.eduLogs;if(d.specChecks)ST.specChecks=d.specChecks;if(d.nextId)ST.nextId=d.nextId;saveState();render();alert('インポートが完了しました');}catch(err){alert('ファイルの読み込みに失敗しました');}};reader.readAsText(file);}
+function clearAll(){if(!confirm('すべてのデータを削除しますか？\nこの操作は元に戻せません。'))return;localStorage.removeItem(STORAGE_KEY);const d={...DEFAULT};ST.sites=d.sites;ST.members=d.members;ST.misses=d.misses;ST.eduLogs=d.eduLogs;ST.specChecks=d.specChecks;ST.nextId=d.nextId;render();}
+
+render();
+</script>
+</body>
+</html>
